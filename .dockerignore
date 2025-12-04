@@ -1,0 +1,18 @@
+# Docker ignore file
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+docker/
+*.md
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
+node_modules/
+vendor/
+protected/runtime/*
+!protected/runtime/.gitkeep
+

@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # PHP Apache Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock_management_app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+      - runtime_data:/var/www/html/protected/runtime
+      - assets_data:/var/www/html/assets
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_NAME=stock_management
+      - DB_USER=root
+      - DB_PASSWORD=flock6454
+    networks:
+      - stock_network
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: stock_management_db
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: flock6454
+      MYSQL_DATABASE: stock_management
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - stock_network
+
+  # phpMyAdmin (optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: stock_management_pma
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: flock6454
+    depends_on:
+      - db
+    networks:
+      - stock_network
+
+networks:
+  stock_network:
+    driver: bridge
+
+volumes:
+  db_data:
+  runtime_data:
+  assets_data:
+
